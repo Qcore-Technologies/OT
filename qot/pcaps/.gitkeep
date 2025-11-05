@@ -1,0 +1,2 @@
+# Placeholder for PCAP files
+# Run `python tests/create_test_pcap.py` after installing dependencies to generate mini.pcap

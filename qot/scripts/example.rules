@@ -1,0 +1,77 @@
+# QOT Rules DSL Examples
+# Syntax:
+#   rule <name>:
+#     when: <boolean expression>
+#     then:
+#       - tag: "<label>"
+#       - alert: "<message>" severity=<low|medium|high>
+
+# DNS monitoring rules
+rule suspicious_tld_ru:
+  when: event == "dns_request" and query.endswith(".ru")
+  then:
+    - tag: "tld_ru"
+    - alert: "DNS query to .ru TLD detected" severity=medium
+
+rule suspicious_tld_cn:
+  when: event == "dns_request" and query.endswith(".cn")
+  then:
+    - tag: "tld_cn"
+    - alert: "DNS query to .cn TLD detected" severity=low
+
+rule dns_txt_query:
+  when: event == "dns_request" and qtype == "TXT"
+  then:
+    - tag: "dns_txt"
+    - alert: "DNS TXT query detected" severity=low
+
+# Modbus security rules
+rule modbus_write_out_of_range:
+  when: event == "modbus" and is_write == true and (addr < 40001 or addr > 40100)
+  then:
+    - tag: "modbus_policy_violation"
+    - alert: "Modbus write outside policy range [40001-40100]" severity=high
+
+rule modbus_function_code_suspicious:
+  when: event == "modbus" and func_code > 20
+  then:
+    - tag: "modbus_unusual_function"
+    - alert: "Unusual Modbus function code detected" severity=medium
+
+# HTTP monitoring rules
+rule http_post_to_external:
+  when: event == "http_request" and method == "POST" and not host.startswith("internal")
+  then:
+    - tag: "http_post_external"
+    - alert: "HTTP POST to external host" severity=low
+
+rule http_server_error:
+  when: event == "http_response" and status >= 500
+  then:
+    - tag: "http_error"
+    - alert: "HTTP server error response" severity=medium
+
+# TLS monitoring rules
+rule tls_expired_cert:
+  when: event == "tls_handshake" and sni != null
+  then:
+    - tag: "tls_connection"
+
+# MQTT monitoring rules
+rule mqtt_publish:
+  when: event == "mqtt_publish" and topic.startswith("sensor/")
+  then:
+    - tag: "mqtt_sensor"
+
+# Connection monitoring rules
+rule large_connection:
+  when: event == "conn_end" and bytes_total > 10000000
+  then:
+    - tag: "large_transfer"
+    - alert: "Large data transfer detected" severity=low
+
+rule connection_to_uncommon_port:
+  when: event == "conn_start" and dst_port > 50000
+  then:
+    - tag: "high_port"
+    - alert: "Connection to high port number" severity=low

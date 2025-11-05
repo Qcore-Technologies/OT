@@ -1,0 +1,57 @@
+# QOT Network Security Monitor Configuration
+
+# Network interface for live capture (use 'any' to capture on all interfaces)
+iface: "eth0"
+
+# Berkeley Packet Filter for capture filtering
+bpf: "tcp or udp"
+
+# Directory for log files
+log_dir: "./logs"
+
+# Log rotation settings
+rotation:
+  max_size_mb: 100
+  backup_count: 10
+
+# Flow timeout settings
+timeouts:
+  tcp_idle_s: 900     # 15 minutes
+  udp_idle_s: 60      # 1 minute
+  flow_check_interval_s: 30
+
+# TCP reassembly settings
+reassembly:
+  tcp_mem_mb: 256
+  max_streams: 32768
+  max_stream_bytes: 10485760  # 10 MB per stream
+
+# Capture settings
+capture:
+  queue_size: 10000
+  snaplen: 65535
+  promisc: true
+
+# Enable/disable analyzers
+analyzers:
+  conn: true
+  dns: true
+  http: true
+  tls: true
+  modbus: true
+  mqtt: true
+
+# Rules configuration
+rules:
+  files:
+    - "./scripts/example.rules"
+
+# API server settings
+api:
+  host: "0.0.0.0"
+  port: 8081
+
+# Metrics server settings
+metrics:
+  host: "0.0.0.0"
+  port: 9090
